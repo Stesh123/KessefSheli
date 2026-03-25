@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כסף שלי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117; --bg2:#161920; --bg3:#1e2129; --bg4:#252830;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --text:#f0f0f2; --text2:#8b8d97; --text3:#555862;
+  --green:#2ecc8a; --green-dim:rgba(46,204,138,0.12);
+  --red:#ff5c6a;   --red-dim:rgba(255,92,106,0.12);
+  --blue:#4d9fff;  --blue-dim:rgba(77,159,255,0.12);
+  --amber:#f5a623; --amber-dim:rgba(245,166,35,0.12);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.12);
+  --teal:#2dd4bf;  --teal-dim:rgba(45,212,191,0.12);
+  --radius:14px; --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;direction:rtl;}
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 14px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;gap:10px;}
+.nav-logo{font-size:17px;font-weight:900;white-space:nowrap;}
+.nav-logo span{color:var(--green);}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:none;transition:all 0.2s;font-family:'Heebo',sans-serif;white-space:nowrap;}
+.nav-tab:hover{color:var(--text);background:var(--bg3);}
+.nav-tab.active{background:var(--green);color:#0f1117;font-weight:700;}
+main{max-width:960px;margin:0 auto;padding:18px 12px;}
+.view{display:none;} .view.active{display:block;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.section-title{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;}
+.cards-grid{display:grid;gap:10px;}
+.g2{grid-template-columns:repeat(2,1fr);} .g3{grid-template-columns:repeat(3,1fr);} .g4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:640px){.g3{grid-template-columns:repeat(2,1fr);}.g4{grid-template-columns:repeat(2,1fr);}.g2{grid-template-columns:1fr;}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:15px;}
+.card-sm{padding:11px 13px;} .mb{margin-bottom:11px;}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.metric-value{font-size:21px;font-weight:700;letter-spacing:-0.5px;}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+.c-green{color:var(--green);} .c-red{color:var(--red);} .c-blue{color:var(--blue);} .c-amber{color:var(--amber);} .c-teal{color:var(--teal);}
+.progress-row{margin-bottom:11px;} .progress-row:last-child{margin-bottom:0;}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.progress-name{font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;}
+.progress-amounts{font-size:11px;color:var(--text2);}
+.progress-track{height:5px;background:var(--bg4);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;transition:width 0.5s;}
+.cat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tx-list{display:flex;flex-direction:column;gap:1px;}
+.tx-item{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-radius:var(--radius-sm);transition:background 0.15s;}
+.tx-item:hover{background:var(--bg3);}
+.tx-left{display:flex;align-items:center;gap:8px;}
+.tx-icon{width:31px;height:31px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.tx-name{font-size:13px;font-weight:500;}
+.tx-meta{font-size:11px;color:var(--text3);margin-top:1px;}
+.tx-amount{font-size:13px;font-weight:700;}
+.tx-amount.income{color:var(--green);} .tx-amount.expense{color:var(--red);} .tx-amount.saving{color:var(--teal);}
+.btn-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:3px 5px;border-radius:5px;line-height:1;transition:all 0.15s;}
+.btn-del:hover{background:var(--red-dim);color:var(--red);}
+.bill-item{display:flex;align-items:center;justify-content:space-between;padding:9px 9px;border-radius:var(--radius-sm);transition:background 0.15s;}
+.bill-item:hover{background:var(--bg3);}
+.bill-left{display:flex;align-items:center;gap:8px;}
+.bill-icon{width:31px;height:31px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.bill-name{font-size:13px;font-weight:500;}
+.bill-due{font-size:11px;color:var(--text3);margin-top:1px;}
+.bill-amount{font-size:13px;font-weight:700;}
+.bill-status{font-size:10px;padding:2px 7px;border-radius:99px;margin-top:2px;display:inline-block;font-weight:500;}
+.bill-status.paid{background:var(--green-dim);color:var(--green);}
+.bill-status.due{background:var(--amber-dim);color:var(--amber);}
+.bill-status.overdue{background:var(--red-dim);color:var(--red);}
+.btn-add{display:flex;align-items:center;gap:5px;background:var(--green);color:#0f1117;border:none;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Heebo',sans-serif;transition:opacity 0.15s;}
+.btn-add:hover{opacity:0.85;}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Heebo',sans-serif;transition:all 0.15s;}
+.btn-ghost:hover{color:var(--text);}
+.month-selector{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 11px;}
+.month-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:16px;padding:0;line-height:1;}
+.month-btn:hover{color:var(--text);}
+.month-lbl{min-width:78px;text-align:center;color:var(--text);font-weight:600;font-size:12px;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:200;align-items:center;justify-content:center;padding:14px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);width:100%;max-width:390px;padding:20px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px;}
+.form-group{margin-bottom:11px;}
+.form-label{font-size:11px;color:var(--text2);margin-bottom:4px;display:block;font-weight:500;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;font-family:'Heebo',sans-serif;outline:none;transition:border-color 0.15s;direction:rtl;}
+.form-input:focus{border-color:var(--green);}
+.form-input option{background:var(--bg3);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.modal-actions{display:flex;gap:7px;margin-top:16px;}
+.btn-save{background:var(--green);color:#0f1117;border:none;border-radius:var(--radius-sm);padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Heebo',sans-serif;}
+.btn-cancel{background:none;color:var(--text2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 13px;font-size:13px;cursor:pointer;font-family:'Heebo',sans-serif;}
+.type-toggle{display:flex;gap:5px;margin-bottom:11px;}
+.type-btn{flex:1;padding:7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Heebo',sans-serif;transition:all 0.15s;}
+.type-btn.active-income{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+.type-btn.active-expense{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.type-btn.active-saving{background:var(--teal-dim);border-color:var(--teal);color:var(--teal);}
+.sub-item{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-radius:var(--radius-sm);}
+.sub-item:hover{background:var(--bg3);}
+.sub-cycle{font-size:10px;padding:2px 6px;border-radius:99px;font-weight:600;}
+.sub-monthly{background:var(--blue-dim);color:var(--blue);}
+.sub-yearly{background:var(--purple-dim);color:var(--purple);}
+.empty{text-align:center;padding:26px 12px;color:var(--text3);font-size:12px;}
+.summary-block{background:var(--bg3);border-radius:var(--radius-sm);padding:9px 11px;margin-bottom:5px;}
+.summary-block:last-child{margin-bottom:0;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.summary-label{color:var(--text2);}
+.summary-val{font-weight:600;}
+.saving-goal-track{height:8px;background:var(--bg4);border-radius:99px;overflow:hidden;margin-top:6px;}
+.saving-goal-fill{height:100%;border-radius:99px;transition:width 0.6s;}
+.filter-chip{padding:4px 11px;border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Heebo',sans-serif;transition:all 0.15s;white-space:nowrap;}
+.filter-chip:hover{color:var(--text);border-color:var(--border2);}
+.filter-chip.active{background:var(--green);color:#0f1117;border-color:var(--green);font-weight:700;}
+.filter-chip.cat-active{border-color:var(--border2);color:var(--text);background:var(--bg4);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">כסף <span>שלי</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('dashboard',this)">סקירה</button>
+    <button class="nav-tab" onclick="showView('transactions',this)">תנועות</button>
+    <button class="nav-tab" onclick="showView('income',this)">הכנסות</button>
+    <button class="nav-tab" onclick="showView('bills',this)">חשבוניות</button>
+    <button class="nav-tab" onclick="showView('rent',this)">שכר דירה</button>
+    <button class="nav-tab" onclick="showView('subscriptions',this)">מנויים</button>
+    <button class="nav-tab" onclick="showView('savings',this)">חיסכון</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="view active" id="view-dashboard">
+  <div class="section-header">
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+      <span class="month-lbl" id="dash-month-lbl"></span>
+      <button class="month-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">+ הוסף תנועה</button>
+  </div>
+  <div class="cards-grid g4 mb">
+    <div class="card card-sm"><div class="metric-label">הכנסות</div><div class="metric-value c-green" id="d-income">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">הוצאות</div><div class="metric-value c-red" id="d-expense">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">חיסכון החודש</div><div class="metric-value c-teal" id="d-saving">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">יתרה</div><div class="metric-value" id="d-balance">₪0</div><div class="metric-sub" id="d-balance-sub"></div></div>
+  </div>
+  <div class="cards-grid g2 mb">
+    <div class="card">
+      <div class="section-header"><div class="section-title">הוצאות קבועות החודש</div></div>
+      <div id="d-fixed-summary"></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">הוצאות לפי קטגוריה</div></div>
+      <div id="d-cat-progress"></div>
+    </div>
+  </div>
+  <div class="cards-grid g2">
+    <div class="card">
+      <div class="section-header"><div class="section-title">תנועות אחרונות</div></div>
+      <div class="tx-list" id="d-recent-tx"></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">חשבוניות קרובות לתשלום</div></div>
+      <div id="d-bills-soon"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TRANSACTIONS ═══ -->
+<div class="view" id="view-transactions">
+  <div class="section-header">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="month-selector">
+        <button class="month-btn" onclick="changeTxMonth(-1)">‹</button>
+        <span class="month-lbl" id="tx-month-lbl"></span>
+        <button class="month-btn" onclick="changeTxMonth(1)">›</button>
+      </div>
+      <span class="section-title" id="tx-month-total" style="margin-bottom:0"></span>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">+ הוסף תנועה</button>
+  </div>
+  <!-- TYPE FILTER -->
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="tx-type-filters">
+    <button class="filter-chip active" onclick="setTxTypeFilter('all',this)">הכל</button>
+    <button class="filter-chip" onclick="setTxTypeFilter('expense',this)">הוצאות</button>
+    <button class="filter-chip" onclick="setTxTypeFilter('income',this)">הכנסות</button>
+    <button class="filter-chip" onclick="setTxTypeFilter('saving',this)">חיסכון</button>
+  </div>
+  <!-- CATEGORY FILTER -->
+  <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;" id="tx-cat-filters"></div>
+  <div class="card"><div class="tx-list" id="all-tx"></div></div>
+</div>
+
+<!-- ═══ INCOME ═══ -->
+<div class="view" id="view-income">
+  <div class="section-header">
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeIncMonth(-1)">‹</button>
+      <span class="month-lbl" id="inc-month-lbl"></span>
+      <button class="month-btn" onclick="changeIncMonth(1)">›</button>
+    </div>
+    <button class="btn-add" onclick="openAddModal('income')">+ הוסף הכנסה</button>
+  </div>
+  <div class="cards-grid g3 mb">
+    <div class="card card-sm"><div class="metric-label">הכנסה החודש</div><div class="metric-value c-green" id="inc-total">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">ממוצע 3 חודשים</div><div class="metric-value" id="inc-avg">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">מקורות</div><div class="metric-value" id="inc-sources">0</div></div>
+  </div>
+  <div class="card"><div class="tx-list" id="inc-list"></div></div>
+</div>
+
+<!-- ═══ BILLS ═══ -->
+<div class="view" id="view-bills">
+  <div class="section-header">
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeBillMonth(-1)">‹</button>
+      <span class="month-lbl" id="bill-month-lbl"></span>
+      <button class="month-btn" onclick="changeBillMonth(1)">›</button>
+    </div>
+    <button class="btn-add" onclick="openBillModal()">+ חשבונית</button>
+  </div>
+  <div class="cards-grid g3 mb">
+    <div class="card card-sm"><div class="metric-label">סה"כ חשבוניות</div><div class="metric-value c-red" id="bill-total">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">שולם</div><div class="metric-value c-green" id="bill-paid-sum">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">ממתין</div><div class="metric-value c-amber" id="bill-pending-sum">₪0</div></div>
+  </div>
+  <div class="card"><div id="bills-list"></div></div>
+</div>
+
+<!-- ═══ RENT ═══ -->
+<div class="view" id="view-rent">
+  <div class="section-header">
+    <div class="section-title">שכר דירה</div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn-ghost" onclick="openRentInfoModal()">⚙ פרטי דירה</button>
+      <button class="btn-add" onclick="openRentPayModal()">+ תשלום</button>
+    </div>
+  </div>
+  <div class="cards-grid g3 mb">
+    <div class="card card-sm"><div class="metric-label">שכ"ד חודשי</div><div class="metric-value c-red" id="rent-monthly">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">שולם השנה</div><div class="metric-value c-green" id="rent-paid-year">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">תשלום הבא</div><div class="metric-value c-amber" id="rent-next" style="font-size:16px;">—</div></div>
+  </div>
+  <div class="card mb"><div class="section-header" style="margin-bottom:9px;"><div class="section-title">פרטי הדירה</div></div><div id="rent-info-display"></div></div>
+  <div class="card"><div class="section-header" style="margin-bottom:9px;"><div class="section-title">היסטוריית תשלומים</div></div><div id="rent-history"></div></div>
+</div>
+
+<!-- ═══ SUBSCRIPTIONS ═══ -->
+<div class="view" id="view-subscriptions">
+  <div class="section-header">
+    <div class="section-title">מנויים</div>
+    <button class="btn-add" onclick="openSubModal()">+ מנוי חדש</button>
+  </div>
+  <div class="cards-grid g2 mb">
+    <div class="card card-sm"><div class="metric-label">עלות חודשית</div><div class="metric-value c-blue" id="subs-monthly">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">עלות שנתית</div><div class="metric-value" id="subs-yearly">₪0</div></div>
+  </div>
+  <div class="card"><div id="subs-list"></div></div>
+</div>
+
+<!-- ═══ SAVINGS ═══ -->
+<div class="view" id="view-savings">
+  <div class="section-header">
+    <div class="section-title">חשבון חיסכון</div>
+    <button class="btn-add" onclick="openAddModal('saving')">+ העברה לחיסכון</button>
+  </div>
+  <div class="cards-grid g3 mb">
+    <div class="card card-sm"><div class="metric-label">סה"כ נחסך</div><div class="metric-value c-teal" id="sav-total">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">החודש הנוכחי</div><div class="metric-value" id="sav-this-month">₪0</div></div>
+    <div class="card card-sm"><div class="metric-label">ממוצע חודשי</div><div class="metric-value" id="sav-avg">₪0</div></div>
+  </div>
+  <div class="card mb">
+    <div class="section-header" style="margin-bottom:9px;"><div class="section-title">יעד חיסכון חודשי</div><button class="btn-ghost" onclick="openSavGoalModal()">עריכה</button></div>
+    <div id="sav-goal-display"></div>
+  </div>
+  <div class="card"><div class="section-header" style="margin-bottom:9px;"><div class="section-title">היסטוריית העברות</div></div><div class="tx-list" id="sav-list"></div></div>
+</div>
+
+</main>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- ADD TX -->
+<div class="modal-overlay" id="modal-tx">
+  <div class="modal">
+    <div class="modal-title">הוספת תנועה</div>
+    <div class="type-toggle">
+      <button class="type-btn active-expense" id="btn-expense" onclick="setType('expense')">הוצאה</button>
+      <button class="type-btn" id="btn-income" onclick="setType('income')">הכנסה</button>
+      <button class="type-btn" id="btn-saving" onclick="setType('saving')">חיסכון</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">סכום (₪)</label><input class="form-input" type="number" id="tx-amount" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">תאריך</label><input class="form-input" type="date" id="tx-date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">תיאור</label><input class="form-input" type="text" id="tx-desc" placeholder="שופרסל, משכורת..."></div>
+    <div class="form-group" id="tx-cat-group">
+      <label class="form-label">קטגוריה</label>
+      <select class="form-input" id="tx-cat">
+        <option value="payments">💳 תשלומים</option>
+        <option value="food">🛒 אוכל לבית</option>
+        <option value="hobbies">🎨 תחביבים</option>
+        <option value="beauty">💄 יופי ופארמה</option>
+        <option value="clothes">👕 ביגוד והנעלה</option>
+        <option value="entertainment">🎬 בילויים בחוץ</option>
+        <option value="smoking">🚬 סיגריות</option>
+        <option value="gifts">🎁 מתנות</option>
+        <option value="transport">🚌 תחבורה ציבורית</option>
+        <option value="electric">🔌 חשמל ומוצרי בית</option>
+        <option value="pet">🐾 בעלי חיים</option>
+        <option value="fuel">⛽ דלק וחניה</option>
+        <option value="other">💳 אחר</option>
+      </select>
+    </div>
+    <div class="form-group" id="tx-income-cat-group" style="display:none;">
+      <label class="form-label">מקור הכנסה</label>
+      <select class="form-input" id="tx-income-cat">
+        <option value="salary">💼 משכורת</option>
+        <option value="freelance">💻 פרילנס</option>
+        <option value="bonus">🎯 בונוס</option>
+        <option value="rent_income">🏘️ הכנסה משכירות</option>
+        <option value="investment">📈 השקעות</option>
+        <option value="other_income">💰 אחר</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveTx()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-tx')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD BILL -->
+<div class="modal-overlay" id="modal-bill">
+  <div class="modal">
+    <div class="modal-title">הוספת חשבונית</div>
+    <div class="form-group">
+      <label class="form-label">סוג חשבונית</label>
+      <select class="form-input" id="be-type">
+        <option value="⚡">⚡ חשמל</option><option value="💧">💧 מים</option>
+        <option value="🔥">🔥 גז</option><option value="🗑️">🗑️ ארנונה</option>
+        <option value="📡">📡 אינטרנט / כבלים</option><option value="📱">📱 סלולר</option>
+        <option value="💊">💊 ביטוח בריאות</option><option value="🚗">🚗 ביטוח רכב</option>
+        <option value="🏠">🏠 ועד בית</option><option value="💳">💳 אחר</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">תיאור</label><input class="form-input" type="text" id="be-name" placeholder="למשל: חשמל מרץ"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">סכום (₪)</label><input class="form-input" type="number" id="be-amount" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">תאריך חשבונית</label><input class="form-input" type="date" id="be-date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">תאריך תשלום אחרון</label><input class="form-input" type="date" id="be-due"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveBill()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-bill')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENT INFO -->
+<div class="modal-overlay" id="modal-rent-info">
+  <div class="modal">
+    <div class="modal-title">פרטי הדירה</div>
+    <div class="form-group"><label class="form-label">כתובת</label><input class="form-input" type="text" id="ri-address" placeholder="רחוב, עיר"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">שכ"ד חודשי (₪)</label><input class="form-input" type="number" id="ri-monthly" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">יום תשלום בחודש</label><input class="form-input" type="number" id="ri-day" placeholder="1-31" min="1" max="31"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">תחילת חוזה</label><input class="form-input" type="date" id="ri-start"></div>
+      <div class="form-group"><label class="form-label">סוף חוזה</label><input class="form-input" type="date" id="ri-end"></div>
+    </div>
+    <div class="form-group"><label class="form-label">שם בעל הדירה</label><input class="form-input" type="text" id="ri-landlord"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveRentInfo()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-rent-info')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENT PAYMENT -->
+<div class="modal-overlay" id="modal-rent-pay">
+  <div class="modal">
+    <div class="modal-title">תשלום שכ"ד</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">סכום (₪)</label><input class="form-input" type="number" id="rp-amount" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">תאריך תשלום</label><input class="form-input" type="date" id="rp-date"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">עבור חודש</label>
+      <select class="form-input" id="rp-month">
+        <option value="0">ינואר</option><option value="1">פברואר</option><option value="2">מרץ</option>
+        <option value="3">אפריל</option><option value="4">מאי</option><option value="5">יוני</option>
+        <option value="6">יולי</option><option value="7">אוגוסט</option><option value="8">ספטמבר</option>
+        <option value="9">אוקטובר</option><option value="10">נובמבר</option><option value="11">דצמבר</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">הערה</label><input class="form-input" type="text" id="rp-note" placeholder="אופציונלי"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveRentPay()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-rent-pay')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUBSCRIPTION -->
+<div class="modal-overlay" id="modal-sub">
+  <div class="modal">
+    <div class="modal-title">הוספת מנוי</div>
+    <div class="form-group"><label class="form-label">שם המנוי</label><input class="form-input" type="text" id="sub-name" placeholder="נטפליקס, ספוטיפיי..."></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">סכום (₪)</label><input class="form-input" type="number" id="sub-amount" placeholder="0" min="0"></div>
+      <div class="form-group"><label class="form-label">תדירות</label><select class="form-input" id="sub-cycle"><option value="monthly">חודשי</option><option value="yearly">שנתי</option></select></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">סוג</label>
+      <select class="form-input" id="sub-icon">
+        <option value="📺">📺 סטרימינג</option><option value="🎵">🎵 מוזיקה</option>
+        <option value="🎮">🎮 גיימינג</option><option value="☁️">☁️ ענן / אחסון</option>
+        <option value="📰">📰 תוכן / חדשות</option><option value="🏋️">🏋️ כושר</option>
+        <option value="📱">📱 אפליקציה</option><option value="💳">💳 אחר</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveSub()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-sub')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVINGS GOAL -->
+<div class="modal-overlay" id="modal-sav-goal">
+  <div class="modal">
+    <div class="modal-title">יעד חיסכון חודשי</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">מינימום (₪)</label><input class="form-input" type="number" id="sg-min" placeholder="2000"></div>
+      <div class="form-group"><label class="form-label">מקסימום (₪)</label><input class="form-input" type="number" id="sg-max" placeholder="5000"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveSavGoal()">שמור</button>
+      <button class="btn-cancel" onclick="closeModal('modal-sav-goal')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MHE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const CAT={
+  payments:     {label:'תשלומים',         icon:'💳', color:'#4d9fff'},
+  food:         {label:'אוכל לבית',        icon:'🛒', color:'#2ecc8a'},
+  hobbies:      {label:'תחביבים',          icon:'🎨', color:'#a78bfa'},
+  beauty:       {label:'יופי ופארמה',      icon:'💄', color:'#f472b6'},
+  clothes:      {label:'ביגוד והנעלה',     icon:'👕', color:'#e879f9'},
+  entertainment:{label:'בילויים בחוץ',     icon:'🎬', color:'#f5a623'},
+  smoking:      {label:'סיגריות',          icon:'🚬', color:'#8b8d97'},
+  gifts:        {label:'מתנות',            icon:'🎁', color:'#fb923c'},
+  transport:    {label:'תחבורה ציבורית',   icon:'🚌', color:'#38bdf8'},
+  electric:     {label:'חשמל ומוצרי בית', icon:'🔌', color:'#84cc16'},
+  pet:          {label:'בעלי חיים',        icon:'🐾', color:'#ff5c6a'},
+  fuel:         {label:'דלק וחניה',        icon:'⛽', color:'#EF9F27'},
+  other:        {label:'אחר',              icon:'💳', color:'#555862'},
+  salary:       {label:'משכורת',           icon:'💼', color:'#2ecc8a'},
+  freelance:    {label:'פרילנס',           icon:'💻', color:'#4d9fff'},
+  bonus:        {label:'בונוס',            icon:'🎯', color:'#f5a623'},
+  rent_income:  {label:'הכנסה משכירות',   icon:'🏘️', color:'#a78bfa'},
+  investment:   {label:'השקעות',           icon:'📈', color:'#2dd4bf'},
+  other_income: {label:'הכנסה אחרת',      icon:'💰', color:'#8b8d97'},
+  saving:       {label:'חיסכון',           icon:'🏦', color:'#2dd4bf'},
+  income:       {label:'הכנסה',            icon:'💰', color:'#2ecc8a'},
+};
+
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch{return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+const getTx=()=>load('kv_tx',[]);
+const getBills=()=>load('kv_bills2',[]);
+const getSubs=()=>load('kv_subs',[]);
+const getRentInfo=()=>load('kv_rent_info',{});
+const getRentPays=()=>load('kv_rent_pays',[]);
+const getSavGoal=()=>load('kv_sav_goal',{min:2000,max:5000});
+
+let dashM,dashY,txM,txY,incM,incY,billM,billY;
+function initMonths(){const n=new Date();dashM=txM=incM=billM=n.getMonth();dashY=txY=incY=billY=n.getFullYear();}
+function updateLabel(id,m,y){document.getElementById(id).textContent=MHE[m]+' '+y;}
+function fmt(n){return '₪'+Math.abs(Math.round(n)).toLocaleString('he-IL');}
+function fmtD(iso){if(!iso)return '';const d=new Date(iso);return d.getDate()+' '+MHE[d.getMonth()];}
+
+function showView(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  ({dashboard:renderDashboard,transactions:renderTransactions,income:renderIncome,bills:renderBills,rent:renderRent,subscriptions:renderSubs,savings:renderSavings})[id]?.();
+}
+
+function changeMonth(d){dashM+=d;if(dashM<0){dashM=11;dashY--;}if(dashM>11){dashM=0;dashY++;}renderDashboard();}
+function changeTxMonth(d){txM+=d;if(txM<0){txM=11;txY--;}if(txM>11){txM=0;txY++;}renderTransactions();}
+function changeIncMonth(d){incM+=d;if(incM<0){incM=11;incY--;}if(incM>11){incM=0;incY++;}renderIncome();}
+function changeBillMonth(d){billM+=d;if(billM<0){billM=11;billY--;}if(billM>11){billM=0;billY++;}renderBills();}
+
+function txHTML(t,del=true){
+  const c=t.type==='saving'?CAT.saving:(CAT[t.cat]||CAT.other);
+  const sign=t.type==='income'?'+':t.type==='saving'?'→':'-';
+  const cls=t.type==='income'?'income':t.type==='saving'?'saving':'expense';
+  return `<div class="tx-item">
+    <div class="tx-left">
+      <div class="tx-icon" style="background:${c.color}22">${c.icon}</div>
+      <div><div class="tx-name">${t.desc||c.label}</div><div class="tx-meta">${fmtD(t.date)} · ${c.label}</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <div class="tx-amount ${cls}">${sign}${fmt(t.amount)}</div>
+      ${del?`<button class="btn-del" onclick="deleteTx(${t.id})">×</button>`:''}
+    </div>
+  </div>`;
+}
+
+function deleteTx(id){
+  if(!confirm('למחוק תנועה זו?'))return;
+  save('kv_tx',getTx().filter(t=>t.id!==id));
+  renderDashboard();renderTransactions();renderIncome();renderSavings();
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  updateLabel('dash-month-lbl',dashM,dashY);
+  const tx=getTx();
+  const mTx=tx.filter(t=>{const d=new Date(t.date);return d.getMonth()===dashM&&d.getFullYear()===dashY;});
+  const income=mTx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense=mTx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const saving=mTx.filter(t=>t.type==='saving').reduce((s,t)=>s+t.amount,0);
+  const bal=income-expense-saving;
+  document.getElementById('d-income').textContent=fmt(income);
+  document.getElementById('d-expense').textContent=fmt(expense);
+  document.getElementById('d-saving').textContent=fmt(saving);
+  const bEl=document.getElementById('d-balance');
+  bEl.textContent=fmt(bal);bEl.style.color=bal>=0?'var(--green)':'var(--red)';
+  document.getElementById('d-balance-sub').textContent=bal>=0?'חיסכון נוסף':'גירעון';
+
+  // Fixed costs summary
+  const rentInfo=getRentInfo();
+  const subs=getSubs();
+  const mBills=getBills().filter(b=>{const d=new Date(b.date);return d.getMonth()===dashM&&d.getFullYear()===dashY;});
+  const billSum=mBills.reduce((s,b)=>s+b.amount,0);
+  const subSum=subs.reduce((s,sub)=>s+(sub.cycle==='monthly'?sub.amount:sub.amount/12),0);
+  const rentAmt=rentInfo.monthly||0;
+  const fixedTotal=billSum+subSum+rentAmt;
+  document.getElementById('d-fixed-summary').innerHTML=`
+    <div class="summary-block"><div class="summary-row"><span class="summary-label">🏠 שכר דירה</span><span class="summary-val c-red">${fmt(rentAmt)}</span></div></div>
+    <div class="summary-block"><div class="summary-row"><span class="summary-label">📋 חשבוניות (${mBills.length})</span><span class="summary-val c-red">${fmt(billSum)}</span></div></div>
+    <div class="summary-block"><div class="summary-row"><span class="summary-label">📱 מנויים</span><span class="summary-val c-red">${fmt(subSum)}</span></div></div>
+    <div style="height:1px;background:var(--border);margin:7px 0;"></div>
+    <div class="summary-row" style="font-weight:700;font-size:13px;padding:2px 0;"><span>סה"כ קבוע</span><span class="c-red">${fmt(fixedTotal)}</span></div>`;
+
+  // Cat progress
+  const catT={};
+  mTx.filter(t=>t.type==='expense').forEach(t=>{catT[t.cat]=(catT[t.cat]||0)+t.amount;});
+  const sorted=Object.entries(catT).sort((a,b)=>b[1]-a[1]);
+  const maxV=sorted[0]?.[1]||1;
+  document.getElementById('d-cat-progress').innerHTML=sorted.length
+    ?sorted.map(([cat,amt])=>{const c=CAT[cat]||CAT.other;const pct=Math.min(100,Math.round(amt/maxV*100));
+      return `<div class="progress-row"><div class="progress-info"><div class="progress-name"><div class="cat-dot" style="background:${c.color}"></div>${c.icon} ${c.label}</div><div class="progress-amounts">${fmt(amt)}</div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${c.color}"></div></div></div>`;}).join('')
+    :'<div class="empty">אין הוצאות החודש</div>';
+
+  // Recent
+  const rec=[...mTx].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  document.getElementById('d-recent-tx').innerHTML=rec.length?rec.map(t=>txHTML(t,false)).join(''):'<div class="empty">אין תנועות החודש</div>';
+
+  // Bills due soon
+  const today=new Date();
+  const soon=getBills().filter(b=>{if(!b.due||b.paid)return false;const diff=Math.ceil((new Date(b.due)-today)/86400000);return diff>=0&&diff<=7;}).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5);
+  document.getElementById('d-bills-soon').innerHTML=soon.length?soon.map(b=>{
+    const diff=Math.ceil((new Date(b.due)-today)/86400000);
+    const label=diff===0?'היום!':diff===1?'מחר':`בעוד ${diff} ימים`;
+    return `<div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:var(--bg3)">${b.icon}</div><div><div class="bill-name">${b.name}</div><div class="bill-due">${fmt(b.amount)}</div></div></div><span class="bill-status ${diff<=1?'overdue':'due'}">${label}</span></div>`;}).join('')
+    :'<div class="empty">אין חשבוניות קרובות לתשלום</div>';
+}
+
+// ── TRANSACTIONS ──
+let txTypeFilter='all', txCatFilter='all';
+
+function setTxTypeFilter(type, btn){
+  txTypeFilter=type; txCatFilter='all';
+  document.querySelectorAll('#tx-type-filters .filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTransactions();
+}
+function setTxCatFilter(cat, btn){
+  txCatFilter=(txCatFilter===cat)?'all':cat;
+  document.querySelectorAll('#tx-cat-filters .filter-chip').forEach(b=>b.classList.remove('cat-active'));
+  if(txCatFilter!=='all') btn.classList.add('cat-active');
+  renderTransactions();
+}
+
+function renderTransactions(){
+  updateLabel('tx-month-lbl',txM,txY);
+  let tx=getTx().filter(t=>{const d=new Date(t.date);return d.getMonth()===txM&&d.getFullYear()===txY;});
+
+  // Build cat chips from this month's expense cats
+  const expCats=[...new Set(tx.filter(t=>t.type==='expense').map(t=>t.cat))];
+  const catBar=document.getElementById('tx-cat-filters');
+  if(txTypeFilter==='expense'||txTypeFilter==='all'){
+    catBar.innerHTML=expCats.map(cat=>{const c=CAT[cat]||CAT.other;
+      return `<button class="filter-chip${txCatFilter===cat?' cat-active':''}" onclick="setTxCatFilter('${cat}',this)">${c.icon} ${c.label}</button>`;}).join('');
+  } else {catBar.innerHTML='';}
+
+  // Apply filters
+  if(txTypeFilter!=='all') tx=tx.filter(t=>t.type===txTypeFilter);
+  if(txCatFilter!=='all') tx=tx.filter(t=>t.cat===txCatFilter);
+  tx=tx.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const exp=tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const inc=tx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const filtered=txTypeFilter!=='all'||txCatFilter!=='all';
+  document.getElementById('tx-month-total').textContent=filtered
+    ?`${tx.length} תנועות · ${fmt(exp+inc)}`
+    :`הכנסות ${fmt(inc)} · הוצאות ${fmt(exp)}`;
+  document.getElementById('all-tx').innerHTML=tx.length?tx.map(t=>txHTML(t,true)).join(''):'<div class="empty">אין תנועות בסינון זה</div>';
+}
+
+// ── INCOME ──
+function renderIncome(){
+  updateLabel('inc-month-lbl',incM,incY);
+  const all=getTx();
+  const mInc=all.filter(t=>{const d=new Date(t.date);return t.type==='income'&&d.getMonth()===incM&&d.getFullYear()===incY;}).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=mInc.reduce((s,t)=>s+t.amount,0);
+  document.getElementById('inc-total').textContent=fmt(total);
+  document.getElementById('inc-sources').textContent=new Set(mInc.map(t=>t.cat)).size;
+  const months=[-2,-1,0].map(o=>{let m=incM+o,y=incY;while(m<0){m+=12;y--;}while(m>11){m-=12;y++;}return{m,y};});
+  const avg=months.reduce((s,{m,y})=>s+all.filter(t=>{const d=new Date(t.date);return t.type==='income'&&d.getMonth()===m&&d.getFullYear()===y;}).reduce((a,t)=>a+t.amount,0),0)/3;
+  document.getElementById('inc-avg').textContent=fmt(avg);
+  document.getElementById('inc-list').innerHTML=mInc.length?mInc.map(t=>txHTML(t,true)).join(''):'<div class="empty">אין הכנסות בחודש זה</div>';
+}
+
+// ── BILLS ──
+function renderBills(){
+  updateLabel('bill-month-lbl',billM,billY);
+  const bills=getBills().filter(b=>{const d=new Date(b.date);return d.getMonth()===billM&&d.getFullYear()===billY;});
+  const total=bills.reduce((s,b)=>s+b.amount,0);
+  const paid=bills.filter(b=>b.paid).reduce((s,b)=>s+b.amount,0);
+  document.getElementById('bill-total').textContent=fmt(total);
+  document.getElementById('bill-paid-sum').textContent=fmt(paid);
+  document.getElementById('bill-pending-sum').textContent=fmt(total-paid);
+  document.getElementById('bills-list').innerHTML=bills.length?bills.map(b=>`
+    <div class="bill-item">
+      <div class="bill-left">
+        <div class="bill-icon" style="background:var(--bg3)">${b.icon}</div>
+        <div><div class="bill-name">${b.name}</div><div class="bill-due">${fmtD(b.date)}${b.due?' · תשלום עד '+fmtD(b.due):''}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <div style="text-align:left;">
+          <div class="bill-amount">${fmt(b.amount)}</div>
+          <span class="bill-status ${b.paid?'paid':'due'}">${b.paid?'שולם':'ממתין'}</span>
+        </div>
+        <button onclick="toggleBill('${b.id}')" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text2);cursor:pointer;font-family:'Heebo',sans-serif;font-size:11px;">${b.paid?'בטל':'שולם ✓'}</button>
+        <button class="btn-del" onclick="deleteBill('${b.id}')">×</button>
+      </div>
+    </div>`).join(''):'<div class="empty">אין חשבוניות בחודש זה</div>';
+}
+
+function toggleBill(id){const b=getBills();const f=b.find(x=>x.id==id);if(f)f.paid=!f.paid;save('kv_bills2',b);renderBills();renderDashboard();}
+function deleteBill(id){if(!confirm('למחוק חשבונית?'))return;save('kv_bills2',getBills().filter(b=>b.id!=id));renderBills();renderDashboard();}
+
+// ── RENT ──
+function renderRent(){
+  const info=getRentInfo();
+  const pays=getRentPays().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const now=new Date();
+  const yearPaid=pays.filter(p=>new Date(p.date).getFullYear()===now.getFullYear()).reduce((s,p)=>s+p.amount,0);
+  document.getElementById('rent-monthly').textContent=info.monthly?fmt(info.monthly):'₪0';
+  document.getElementById('rent-paid-year').textContent=fmt(yearPaid);
+  if(info.day){const nd=new Date(now.getFullYear(),now.getMonth(),info.day);if(nd<now)nd.setMonth(nd.getMonth()+1);document.getElementById('rent-next').textContent=nd.getDate()+' '+MHE[nd.getMonth()];}
+  const iEl=document.getElementById('rent-info-display');
+  if(!info.address&&!info.monthly){iEl.innerHTML='<div class="empty">לחץ "פרטי דירה" כדי להוסיף</div>';}
+  else{
+    const cEnd=info.end?new Date(info.end):null;
+    const dL=cEnd?Math.ceil((cEnd-now)/86400000):null;
+    iEl.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+      ${info.address?`<div><div class="metric-label">כתובת</div><div style="font-weight:500">${info.address}</div></div>`:''}
+      ${info.landlord?`<div><div class="metric-label">בעל הדירה</div><div style="font-weight:500">${info.landlord}</div></div>`:''}
+      ${info.start?`<div><div class="metric-label">תחילת חוזה</div><div style="font-weight:500">${fmtD(info.start)}</div></div>`:''}
+      ${info.end?`<div><div class="metric-label">סוף חוזה</div><div style="font-weight:500;color:${dL<60?'var(--amber)':'var(--text)'}">${fmtD(info.end)}${dL!==null?' ('+dL+' ימים)':''}</div></div>`:''}
+      ${info.day?`<div><div class="metric-label">יום תשלום</div><div style="font-weight:500">יום ${info.day} בחודש</div></div>`:''}
+    </div>`;
+  }
+  document.getElementById('rent-history').innerHTML=pays.length?pays.map(p=>`
+    <div class="bill-item">
+      <div class="bill-left"><div class="bill-icon" style="background:var(--bg3)">🏠</div>
+        <div><div class="bill-name">שכ"ד ${MHE[p.forMonth]}</div><div class="bill-due">${fmtD(p.date)}${p.note?' · '+p.note:''}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;"><div class="tx-amount expense">-${fmt(p.amount)}</div><button class="btn-del" onclick="deleteRentPay(${p.id})">×</button></div>
+    </div>`).join(''):'<div class="empty">אין תשלומים עדיין</div>';
+}
+
+function deleteRentPay(id){if(!confirm('למחוק?'))return;save('kv_rent_pays',getRentPays().filter(p=>p.id!==id));renderRent();renderDashboard();}
+
+// ── SUBS ──
+function renderSubs(){
+  const subs=getSubs();
+  const mT=subs.reduce((s,sub)=>s+(sub.cycle==='monthly'?sub.amount:sub.amount/12),0);
+  document.getElementById('subs-monthly').textContent=fmt(mT)+'/חודש';
+  document.getElementById('subs-yearly').textContent=fmt(mT*12)+'/שנה';
+  document.getElementById('subs-list').innerHTML=subs.length?subs.map(s=>`
+    <div class="sub-item">
+      <div class="tx-left"><div class="tx-icon" style="background:var(--blue-dim)">${s.icon}</div>
+        <div><div class="tx-name">${s.name}</div><div class="tx-meta">${s.cycle==='monthly'?'חודשי':'שנתי'}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <div style="text-align:left;"><div style="font-weight:700;color:var(--blue)">${fmt(s.amount)}</div>
+          ${s.cycle==='yearly'?`<div style="font-size:10px;color:var(--text3)">${fmt(s.amount/12)}/חודש</div>`:''}
+        </div>
+        <span class="sub-cycle ${s.cycle==='monthly'?'sub-monthly':'sub-yearly'}">${s.cycle==='monthly'?'חודשי':'שנתי'}</span>
+        <button class="btn-del" onclick="deleteSub(${s.id})">×</button>
+      </div>
+    </div>`).join(''):'<div class="empty">אין מנויים. לחץ + להוסיף</div>';
+}
+function deleteSub(id){if(!confirm('למחוק מנוי?'))return;save('kv_subs',getSubs().filter(s=>s.id!==id));renderSubs();renderDashboard();}
+
+// ── SAVINGS ──
+function renderSavings(){
+  const all=getTx().filter(t=>t.type==='saving').sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const now=new Date();
+  const total=all.reduce((s,t)=>s+t.amount,0);
+  const thisM=all.filter(t=>{const d=new Date(t.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).reduce((s,t)=>s+t.amount,0);
+  const mCount=new Set(all.map(t=>{const d=new Date(t.date);return d.getFullYear()+'-'+d.getMonth();})).size||1;
+  document.getElementById('sav-total').textContent=fmt(total);
+  document.getElementById('sav-this-month').textContent=fmt(thisM);
+  document.getElementById('sav-avg').textContent=fmt(total/mCount);
+  const goal=getSavGoal();
+  const pct=goal.max?Math.min(100,Math.round(thisM/goal.max*100)):0;
+  const bc=thisM>=goal.min?'var(--teal)':thisM>0?'var(--amber)':'var(--bg4)';
+  document.getElementById('sav-goal-display').innerHTML=`
+    <div style="font-size:11px;color:var(--text2);margin-bottom:5px;">יעד: ${fmt(goal.min)} – ${fmt(goal.max)} לחודש</div>
+    <div style="font-size:20px;font-weight:700;color:${bc};margin-bottom:7px;">${fmt(thisM)} <span style="font-size:12px;font-weight:400;color:var(--text3)">החודש</span></div>
+    <div class="saving-goal-track"><div class="saving-goal-fill" style="width:${pct}%;background:${bc}"></div></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">${pct}% מהיעד המקסימלי</div>`;
+  document.getElementById('sav-list').innerHTML=all.length?all.map(t=>`
+    <div class="tx-item">
+      <div class="tx-left"><div class="tx-icon" style="background:var(--teal-dim)">🏦</div>
+        <div><div class="tx-name">${t.desc||'העברה לחיסכון'}</div><div class="tx-meta">${fmtD(t.date)}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;"><div class="tx-amount saving">→${fmt(t.amount)}</div><button class="btn-del" onclick="deleteTx(${t.id})">×</button></div>
+    </div>`).join(''):'<div class="empty">אין העברות עדיין</div>';
+}
+
+// ── MODAL OPEN ──
+let txType='expense';
+function openAddModal(force){
+  document.getElementById('tx-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('tx-amount').value='';document.getElementById('tx-desc').value='';
+  setType(force||'expense');
+  document.getElementById('modal-tx').classList.add('open');
+}
+function openBillModal(){
+  document.getElementById('be-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('be-due').value='';document.getElementById('be-amount').value='';document.getElementById('be-name').value='';
+  document.getElementById('modal-bill').classList.add('open');
+}
+function openRentInfoModal(){
+  const i=getRentInfo();
+  ['address','landlord','start','end'].forEach(k=>document.getElementById('ri-'+k).value=i[k]||'');
+  document.getElementById('ri-monthly').value=i.monthly||'';document.getElementById('ri-day').value=i.day||'';
+  document.getElementById('modal-rent-info').classList.add('open');
+}
+function openRentPayModal(){
+  const i=getRentInfo();
+  document.getElementById('rp-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('rp-amount').value=i.monthly||'';document.getElementById('rp-month').value=new Date().getMonth();document.getElementById('rp-note').value='';
+  document.getElementById('modal-rent-pay').classList.add('open');
+}
+function openSubModal(){document.getElementById('sub-name').value='';document.getElementById('sub-amount').value='';document.getElementById('modal-sub').classList.add('open');}
+function openSavGoalModal(){const g=getSavGoal();document.getElementById('sg-min').value=g.min;document.getElementById('sg-max').value=g.max;document.getElementById('modal-sav-goal').classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function setType(t){
+  txType=t;
+  ['expense','income','saving'].forEach(x=>document.getElementById('btn-'+x).className='type-btn'+(t===x?' active-'+x:''));
+  document.getElementById('tx-cat-group').style.display=t==='expense'?'block':'none';
+  document.getElementById('tx-income-cat-group').style.display=t==='income'?'block':'none';
+}
+
+// ── SAVES ──
+function saveTx(){
+  const amount=parseFloat(document.getElementById('tx-amount').value);
+  const desc=document.getElementById('tx-desc').value.trim();
+  const date=document.getElementById('tx-date').value;
+  if(!amount||!date)return;
+  const cat=txType==='income'?document.getElementById('tx-income-cat').value:txType==='saving'?'saving':document.getElementById('tx-cat').value;
+  const tx=getTx();tx.push({amount,desc,date,type:txType,cat,id:Date.now()});save('kv_tx',tx);
+  closeModal('modal-tx');renderDashboard();renderTransactions();renderIncome();renderSavings();
+}
+
+function saveBill(){
+  const amount=parseFloat(document.getElementById('be-amount').value);
+  const date=document.getElementById('be-date').value;
+  if(!amount||!date)return;
+  const bills=getBills();
+  bills.push({id:Date.now(),name:document.getElementById('be-name').value.trim()||document.getElementById('be-type').value,amount,date,due:document.getElementById('be-due').value,icon:document.getElementById('be-type').value,paid:false});
+  save('kv_bills2',bills);closeModal('modal-bill');renderBills();renderDashboard();
+}
+
+function saveRentInfo(){
+  save('kv_rent_info',{address:document.getElementById('ri-address').value.trim(),monthly:parseFloat(document.getElementById('ri-monthly').value)||0,day:parseInt(document.getElementById('ri-day').value)||0,start:document.getElementById('ri-start').value,end:document.getElementById('ri-end').value,landlord:document.getElementById('ri-landlord').value.trim()});
+  closeModal('modal-rent-info');renderRent();renderDashboard();
+}
+
+function saveRentPay(){
+  const amount=parseFloat(document.getElementById('rp-amount').value);
+  const date=document.getElementById('rp-date').value;
+  if(!amount||!date)return;
+  const pays=getRentPays();pays.push({amount,date,forMonth:parseInt(document.getElementById('rp-month').value),note:document.getElementById('rp-note').value.trim(),id:Date.now()});
+  save('kv_rent_pays',pays);closeModal('modal-rent-pay');renderRent();renderDashboard();
+}
+
+function saveSub(){
+  const name=document.getElementById('sub-name').value.trim();
+  const amount=parseFloat(document.getElementById('sub-amount').value);
+  if(!name||!amount)return;
+  const subs=getSubs();subs.push({id:Date.now(),name,amount,cycle:document.getElementById('sub-cycle').value,icon:document.getElementById('sub-icon').value});
+  save('kv_subs',subs);closeModal('modal-sub');renderSubs();renderDashboard();
+}
+
+function saveSavGoal(){
+  save('kv_sav_goal',{min:parseFloat(document.getElementById('sg-min').value)||2000,max:parseFloat(document.getElementById('sg-max').value)||5000});
+  closeModal('modal-sav-goal');renderSavings();
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});});
+
+// ── SEED ──
+function seed(){
+  if(getTx().length)return;
+  const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0');
+  save('kv_tx',[
+    {id:1,type:'income',amount:12400,desc:'משכורת',cat:'salary',date:`${y}-${m}-01`},
+    {id:2,type:'income',amount:800,desc:'פרויקט פרילנס',cat:'freelance',date:`${y}-${m}-10`},
+    {id:3,type:'expense',amount:340,desc:'שופרסל',cat:'food',date:`${y}-${m}-05`},
+    {id:4,type:'expense',amount:180,desc:'תדלוק פז',cat:'fuel',date:`${y}-${m}-10`},
+    {id:5,type:'expense',amount:220,desc:'רמי לוי',cat:'food',date:`${y}-${m}-12`},
+    {id:6,type:'expense',amount:95,desc:'בית מרקחת',cat:'beauty',date:`${y}-${m}-14`},
+    {id:7,type:'expense',amount:380,desc:'זארה',cat:'clothes',date:`${y}-${m}-15`},
+    {id:8,type:'expense',amount:60,desc:'אוטובוס חודשי',cat:'transport',date:`${y}-${m}-03`},
+    {id:9,type:'expense',amount:120,desc:'ציוד ציור',cat:'hobbies',date:`${y}-${m}-08`},
+    {id:10,type:'expense',amount:75,desc:'סיגריות',cat:'smoking',date:`${y}-${m}-06`},
+    {id:11,type:'saving',amount:2500,desc:'העברה לחיסכון',cat:'saving',date:`${y}-${m}-02`},
+  ]);
+  save('kv_bills2',[
+    {id:1,name:'חשמל',amount:320,date:`${y}-${m}-10`,due:`${y}-${m}-20`,icon:'⚡',paid:false},
+    {id:2,name:'ארנונה',amount:650,date:`${y}-${m}-01`,due:`${y}-${m}-15`,icon:'🗑️',paid:true},
+    {id:3,name:'אינטרנט HOT',amount:120,date:`${y}-${m}-05`,due:`${y}-${m}-15`,icon:'📡',paid:true},
+    {id:4,name:'מים',amount:85,date:`${y}-${m}-08`,due:`${y}-${m}-25`,icon:'💧',paid:false},
+  ]);
+  save('kv_subs',[
+    {id:1,name:'נטפליקס',amount:55,cycle:'monthly',icon:'📺'},
+    {id:2,name:'ספוטיפיי',amount:22,cycle:'monthly',icon:'🎵'},
+    {id:3,name:'iCloud',amount:12,cycle:'monthly',icon:'☁️'},
+    {id:4,name:'Office 365',amount:180,cycle:'yearly',icon:'📰'},
+  ]);
+  save('kv_rent_info',{address:'רחוב הרצל 12, תל אביב',monthly:3200,day:1,landlord:'יוסי כהן',start:`${y}-01-01`,end:`${y+1}-12-31`});
+  save('kv_rent_pays',[{id:1,amount:3200,date:`${y}-${m}-01`,forMonth:n.getMonth(),note:''}]);
+  save('kv_sav_goal',{min:2000,max:5000});
+}
+
+initMonths();seed();renderDashboard();
+</script>
+</body>
+</html>
